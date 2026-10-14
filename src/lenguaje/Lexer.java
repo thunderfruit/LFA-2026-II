@@ -339,6 +339,9 @@ public class Lexer implements java_cup.runtime.Scanner {
   private int zzFinalHighSurrogate = 0;
 
   /* user code: */
+    // Destino de los errores lexicos; la interfaz grafica lo reemplaza para mostrarlos en la tabla
+    public java.util.function.Consumer<String> alError = System.err::println;
+
     private Symbol symbol(int type) {
         return new Symbol(type, yyline + 1, yycolumn + 1);
     }
@@ -732,13 +735,13 @@ public class Lexer implements java_cup.runtime.Scanner {
       else {
         switch (zzAction < 0 ? zzAction : ZZ_ACTION[zzAction]) {
           case 1: 
-            { throw new RuntimeException("Caracter ilegal '" + yytext()
+            { alError.accept("Error lexico: caracter ilegal '" + yytext()
                  + "' en linea " + (yyline + 1) + ", columna " + (yycolumn + 1));
             } 
             // fall through
           case 20: break;
           case 2: 
-            { return symbol(sym.NUM, Integer.valueOf(yytext()));
+            { return symbol(sym.NUM, new java.math.BigInteger(yytext()).min(java.math.BigInteger.valueOf(1000)).intValue());
             } 
             // fall through
           case 21: break;

@@ -9,7 +9,14 @@ import java.util.Map;
 parser code {:
     @Override
     public void syntax_error(Symbol s) {
-        System.err.println("Alexa: no entendi la orden (linea " + s.left + ", columna " + s.right + ")");
+        if (s.sym == sym.EOF) System.err.println("Error sintactico: falta el punto final en la ultima orden");
+        else System.err.println("Error sintactico: no entendi la orden (linea " + s.left + ", columna " + s.right + ")");
+    }
+
+    // syntax_error ya informo el problema; terminar sin lanzar excepcion
+    @Override
+    public void unrecovered_syntax_error(Symbol s) {
+        done_parsing();
     }
 :};
 
@@ -49,7 +56,7 @@ non terminal String lugar;
 start with programa;
 
 programa ::= programa comando
-           | comando
+           | /* vacio */
            ;
 
 comando ::= ALEXA orden PUNTO
@@ -73,7 +80,7 @@ apagado ::= APAGAR
 
 clima ::= CLIMA lugar:l
                 {: if (activo()) {
-                       String ciudad = l == null ? "tu ciudad" : l;
+                       String ciudad = l == null ? "tu ciudad" : Character.toUpperCase(l.charAt(0)) + l.substring(1);
                        int temp = 15 + Math.abs(ciudad.hashCode()) % 15;   // simulado
                        responder("en " + ciudad + " hay " + temp + " grados.");
                    } :}
@@ -90,7 +97,11 @@ horario ::= HORARIO
                 {: if (activo()) responder("son las " + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")) + "."); :}
           ;
 
-volumen ::= VOLUMEN A NUM:n porciento_opt   {: if (activo()) ajustarVolumen(n); :}
+volumen ::= VOLUMEN A NUM:n porciento_opt
+                {: if (activo()) {
+                       if (n > 100) responder("el volumen debe estar entre 0 y 100.");
+                       else ajustarVolumen(n);
+                   } :}
           | SUBIR VOLUMEN                   {: if (activo()) ajustarVolumen(volumen + 10); :}
           | BAJAR VOLUMEN                   {: if (activo()) ajustarVolumen(volumen - 10); :}
           ;

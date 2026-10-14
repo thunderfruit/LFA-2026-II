@@ -1,0 +1,18 @@
+   (asistente apagado, orden ignorada)
+Alexa: hola, estoy lista.
+Alexa: ya estoy encendida.
+Alexa: luces de sala encendidas.
+Alexa: luces de cuarto al 40%.
+Alexa: el brillo debe estar entre 0 y 100.
+Alexa: en Trujillo hay 21 grados.
+Alexa: en tu ciudad hay 19 grados.
+Alexa: volumen al 70%.
+Alexa: el volumen debe estar entre 0 y 100.
+Alexa: volumen al 80%.
+Alexa: volumen al 70%.
+Error sintactico: no entendi la orden (linea 13, columna 16)
+Error lexico: caracter ilegal '#' en linea 14, columna 14
+Alexa: luces de sala apagadas.
+Alexa: hasta luego.
+   (asistente apagado, orden ignorada)
+Error sintactico: falta el punto final en la ultima orden

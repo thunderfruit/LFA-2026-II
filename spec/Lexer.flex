@@ -13,6 +13,9 @@ import java_cup.runtime.Symbol;
 %caseless
 
 %{
+    // Destino de los errores lexicos; la interfaz grafica lo reemplaza para mostrarlos en la tabla
+    public java.util.function.Consumer<String> alError = System.err::println;
+
     private Symbol symbol(int type) {
         return new Symbol(type, yyline + 1, yycolumn + 1);
     }
@@ -43,10 +46,12 @@ ARTICULO  = "el" | "la" | "las" | "los"
 "a" | "al"                                           { return symbol(sym.A); }
 "%"                                                  { return symbol(sym.PORCIENTO); }
 "."                                                  { return symbol(sym.PUNTO); }
-{NUMERO}                                             { return symbol(sym.NUM, Integer.valueOf(yytext())); }
+// Se limita a 1000 para no desbordar int; todo valor mayor a 100 se rechaza igual
+{NUMERO}                                             { return symbol(sym.NUM, new java.math.BigInteger(yytext()).min(java.math.BigInteger.valueOf(1000)).intValue()); }
 {ARTICULO}                                           { /* ignorar articulos */ }
 {PALABRA}                                            { return symbol(sym.ID, yytext().toLowerCase()); }
 ","                                                  { /* ignorar */ }
 {ESPACIO}                                            { /* ignorar */ }
-[^]        { throw new RuntimeException("Caracter ilegal '" + yytext()
+// Informa y descarta el caracter, asi el analisis continua con el resto del texto
+[^]        { alError.accept("Error lexico: caracter ilegal '" + yytext()
                  + "' en linea " + (yyline + 1) + ", columna " + (yycolumn + 1)); }
