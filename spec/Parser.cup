@@ -1,0 +1,103 @@
+package lenguaje;
+
+import java_cup.runtime.*;
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+parser code {:
+    @Override
+    public void syntax_error(Symbol s) {
+        System.err.println("Alexa: no entendi la orden (linea " + s.left + ", columna " + s.right + ")");
+    }
+:};
+
+action code {:
+    boolean encendido = false;
+    int volumen = 50;
+    Map<String, Integer> luces = new LinkedHashMap<>();
+
+    void responder(String texto) {
+        System.out.println("Alexa: " + texto);
+    }
+
+    // Si el asistente esta apagado ignora todo excepto "alexa, enciende."
+    boolean activo() {
+        if (!encendido) System.out.println("   (asistente apagado, orden ignorada)");
+        return encendido;
+    }
+
+    String zona(String lugar) {
+        return lugar == null ? "casa" : lugar;
+    }
+
+    void ajustarVolumen(int nuevo) {
+        volumen = Math.max(0, Math.min(100, nuevo));
+        responder("volumen al " + volumen + "%.");
+    }
+:};
+
+terminal            ALEXA, ENCENDER, APAGAR, LUCES, CLIMA, HORARIO, VOLUMEN,
+                    SUBIR, BAJAR, EN, DE, A, PORCIENTO, PUNTO;
+terminal Integer    NUM;
+terminal String     ID;
+
+non terminal        programa, comando, orden, encendido, apagado, clima, luces, horario, volumen, porciento_opt;
+non terminal String lugar;
+
+start with programa;
+
+programa ::= programa comando
+           | comando
+           ;
+
+comando ::= ALEXA orden PUNTO
+          | error PUNTO
+          ;
+
+orden ::= encendido | apagado | clima | luces | horario | volumen ;
+
+encendido ::= ENCENDER
+                {: if (encendido) responder("ya estoy encendida.");
+                   else { encendido = true; responder("hola, estoy lista."); } :}
+            | ENCENDER LUCES lugar:l
+                {: if (activo()) { luces.put(zona(l), 100); responder("luces de " + zona(l) + " encendidas."); } :}
+            ;
+
+apagado ::= APAGAR
+                {: if (activo()) { responder("hasta luego."); encendido = false; } :}
+          | APAGAR LUCES lugar:l
+                {: if (activo()) { luces.put(zona(l), 0); responder("luces de " + zona(l) + " apagadas."); } :}
+          ;
+
+clima ::= CLIMA lugar:l
+                {: if (activo()) {
+                       String ciudad = l == null ? "tu ciudad" : l;
+                       int temp = 15 + Math.abs(ciudad.hashCode()) % 15;   // simulado
+                       responder("en " + ciudad + " hay " + temp + " grados.");
+                   } :}
+        ;
+
+luces ::= LUCES lugar:l A NUM:n porciento_opt
+                {: if (activo()) {
+                       if (n > 100) responder("el brillo debe estar entre 0 y 100.");
+                       else { luces.put(zona(l), n); responder("luces de " + zona(l) + " al " + n + "%."); }
+                   } :}
+        ;
+
+horario ::= HORARIO
+                {: if (activo()) responder("son las " + LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm")) + "."); :}
+          ;
+
+volumen ::= VOLUMEN A NUM:n porciento_opt   {: if (activo()) ajustarVolumen(n); :}
+          | SUBIR VOLUMEN                   {: if (activo()) ajustarVolumen(volumen + 10); :}
+          | BAJAR VOLUMEN                   {: if (activo()) ajustarVolumen(volumen - 10); :}
+          ;
+
+porciento_opt ::= PORCIENTO | /* vacio */ ;
+
+lugar ::= EN ID:i     {: RESULT = i; :}
+        | DE ID:i     {: RESULT = i; :}
+        | /* vacio */ {: RESULT = null; :}
+        ;
