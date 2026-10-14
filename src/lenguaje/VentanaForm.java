@@ -17,6 +17,10 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.PrintStream;
 import java.io.StringReader;
+import java.nio.file.DirectoryStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 
 // Los componentes se diseñan en VentanaForm.form (GUI Designer); aquí solo va la lógica
 public class VentanaForm {
@@ -63,9 +67,7 @@ public class VentanaForm {
     }
 
     public static void main(String[] args) {
-        // Java en Linux no detecta pantallas HiDPI; escala x2 (debe ir antes de crear cualquier ventana).
-        // shortcut: fijo para pantalla 2.8k, en un monitor 1080p ejecutar con -Dsun.java2d.uiScale=1
-        if (System.getProperty("sun.java2d.uiScale") == null) System.setProperty("sun.java2d.uiScale", "2");
+        configurarEscala();  // debe ir antes de crear cualquier ventana
         SwingUtilities.invokeLater(() -> {
             try {
                 UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
@@ -92,6 +94,28 @@ public class VentanaForm {
             f.setLocationRelativeTo(null);
             f.setVisible(true);
         });
+    }
+
+    // Java en Linux no detecta la escala del escritorio (Windows y macOS escalan solos). Se calcula con la
+    // resolución nativa de las pantallas conectadas; se usa la menor para no agrandar de más en un proyector.
+    static void configurarEscala() {
+        if (System.getProperty("sun.java2d.uiScale") != null || !System.getProperty("os.name").startsWith("Linux")) return;
+        int alto = Integer.MAX_VALUE;
+        try (DirectoryStream<Path> conectores = Files.newDirectoryStream(Path.of("/sys/class/drm"), "card*-*")) {
+            for (Path c : conectores) {
+                if (!Files.readString(c.resolve("status")).trim().equals("connected")) continue;
+                List<String> modos = Files.readAllLines(c.resolve("modes"));  // el primero es el nativo, ej. 2880x1800
+                if (!modos.isEmpty()) alto = Math.min(alto, Integer.parseInt(modos.get(0).replaceAll("^\\d+x(\\d+).*", "$1")));
+            }
+        } catch (IOException | RuntimeException ignored) {
+            return;  // sin información: escala normal
+        }
+        if (alto != Integer.MAX_VALUE) System.setProperty("sun.java2d.uiScale", String.valueOf(escalaPara(alto)));
+    }
+
+    // 1080 → 1.0, 1440/1800 → 1.5, 2160 → 2.0 (pasos de 0.5)
+    static double escalaPara(int alto) {
+        return Math.max(1, Math.round(alto / 1080.0 * 2) / 2.0);
     }
 
     void analizar() {
