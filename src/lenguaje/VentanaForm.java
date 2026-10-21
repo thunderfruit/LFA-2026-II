@@ -47,7 +47,7 @@ public class VentanaForm {
     private JButton limpiar;
     private JButton ejemplo;
 
-    final DefaultTableModel tokens = new DefaultTableModel(new String[]{"Línea", "Columna", "Token", "Lexema"}, 0) {
+    final DefaultTableModel tokens = new DefaultTableModel(new String[]{"Linea", "Columna", "Token", "Lexema"}, 0) {
         @Override
         public boolean isCellEditable(int r, int c) {
             return false;
@@ -79,7 +79,7 @@ public class VentanaForm {
             }
             VentanaForm v = new VentanaForm();
 
-            JFrame f = new JFrame("Simulador Alexa — Analizador léxico y sintáctico");
+            JFrame f = new JFrame("Simulador Alexa — Analizador lexico y sintactico");
             f.setContentPane(v.panel);
             f.getRootPane().registerKeyboardAction(e -> v.analizar(),
                     KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, KeyEvent.CTRL_DOWN_MASK),
@@ -99,7 +99,7 @@ public class VentanaForm {
         });
     }
 
-    // Java en Linux no detecta la escala del escritorio; se usa la pantalla de menor resolución
+    // Java en Linux no detecta la escala del escritorio; se usa la pantalla de menor resolucion
     static void configurarEscala() {
         if (System.getProperty("sun.java2d.uiScale") != null || !System.getProperty("os.name").startsWith("Linux"))
             return;
@@ -209,7 +209,7 @@ public class VentanaForm {
         division.setLeftComponent(panel1);
         final JScrollPane scrollPane1 = new JScrollPane();
         panel1.add(scrollPane1, new GridConstraints(0, 0, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_BOTH, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, null, null, null, 0, false));
-        scrollPane1.setBorder(BorderFactory.createTitledBorder(null, "Órdenes", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, null, null));
+        scrollPane1.setBorder(BorderFactory.createTitledBorder(null, "Ordenes", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, null, null));
         entrada = new JTextArea();
         entrada.setColumns(40);
         entrada.setRows(20);
@@ -236,7 +236,7 @@ public class VentanaForm {
         salida.setEditable(false);
         scrollPane2.setViewportView(salida);
         final JScrollPane scrollPane3 = new JScrollPane();
-        tabbedPane1.addTab("Tokens (léxico)", scrollPane3);
+        tabbedPane1.addTab("Tokens (lexico)", scrollPane3);
         tabla = new JTable();
         tabla.setAutoCreateRowSorter(true);
         scrollPane3.setViewportView(tabla);
