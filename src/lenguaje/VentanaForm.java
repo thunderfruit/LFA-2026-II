@@ -23,18 +23,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 public class VentanaForm {
-    static final String EJEMPLO = """
-            Alexa, enciende.
-            Alexa, enciende las luces de la sala.
-            Alexa, luces del cuarto al 40%.
-            Alexa, clima en Trujillo.
-            Alexa, horario.
-            Alexa, volumen al 70.
-            Alexa, sube el volumen.
-            Alexa, apaga las luces de la sala.
-            Alexa, volumen sala.
-            Alexa, apagado.
-            """;
+    static final Path EJEMPLO = Path.of("ejemplo.txt");
     static final Font MONO = new Font(Font.MONOSPACED, Font.PLAIN, 14);
     static final Color ROJO = new Color(0xC62828), VERDE = new Color(0x2E7D32), GRIS = new Color(0x757575);
 
@@ -55,7 +44,7 @@ public class VentanaForm {
     };
 
     public VentanaForm() {
-        entrada.setText(EJEMPLO);
+        cargarEjemplo();
         entrada.setFont(MONO);
         entrada.setMargin(new Insets(6, 6, 6, 6));
         salida.setFont(MONO);
@@ -67,7 +56,9 @@ public class VentanaForm {
             entrada.setText("");
             entrada.requestFocus();
         });
-        ejemplo.addActionListener(e -> entrada.setText(EJEMPLO));
+        ejemplo.addActionListener(e -> {
+            if (cargarEjemplo()) analizar();
+        });
     }
 
     public static void main(String[] args) {
@@ -119,6 +110,17 @@ public class VentanaForm {
 
     static double escalaPara(int alto) {
         return Math.max(1, Math.round(alto / 1080.0 * 2) / 2.0);
+    }
+
+    boolean cargarEjemplo() {
+        try {
+            entrada.setText(Files.readString(EJEMPLO));
+            return true;
+        } catch (IOException ex) {
+            salida.setText("");
+            escribir("Error: no se pudo leer " + EJEMPLO.toAbsolutePath(), ROJO, true);
+            return false;
+        }
     }
 
     void analizar() {

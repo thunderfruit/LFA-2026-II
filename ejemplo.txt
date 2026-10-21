@@ -1,0 +1,10 @@
+Alexa, enciende.
+Alexa, enciende las luces de la sala.
+Alexa, luces del cuarto al 40%.
+Alexa, clima en Trujillo.
+Alexa, horario.
+Alexa, volumen al 70.
+Alexa, sube el volumen.
+Alexa, apaga las luces de la sala.
+Alexa, volumen sala.
+Alexa, apagado.
