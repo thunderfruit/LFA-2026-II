@@ -22,7 +22,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 
-// Los componentes se diseñan en VentanaForm.form (GUI Designer); aquí solo va la lógica
 public class VentanaForm {
     static final String EJEMPLO = """
             Alexa, enciende.
@@ -50,7 +49,10 @@ public class VentanaForm {
     private JLabel estado;
 
     final DefaultTableModel tokens = new DefaultTableModel(new String[]{"Línea", "Columna", "Token", "Lexema"}, 0) {
-        @Override public boolean isCellEditable(int r, int c) { return false; }
+        @Override
+        public boolean isCellEditable(int r, int c) {
+            return false;
+        }
     };
 
     public VentanaForm() {
@@ -62,7 +64,10 @@ public class VentanaForm {
         tabla.setFont(MONO);
 
         analizar.addActionListener(e -> analizar());
-        limpiar.addActionListener(e -> { entrada.setText(""); entrada.requestFocus(); });
+        limpiar.addActionListener(e -> {
+            entrada.setText("");
+            entrada.requestFocus();
+        });
         ejemplo.addActionListener(e -> entrada.setText(EJEMPLO));
     }
 
@@ -72,7 +77,6 @@ public class VentanaForm {
             try {
                 UIManager.setLookAndFeel("javax.swing.plaf.nimbus.NimbusLookAndFeel");
             } catch (Exception ignored) {
-                // si Nimbus no está disponible se usa el look por defecto
             }
             VentanaForm v = new VentanaForm();
 
@@ -81,11 +85,11 @@ public class VentanaForm {
             f.getRootPane().registerKeyboardAction(e -> v.analizar(),
                     KeyStroke.getKeyStroke(KeyEvent.VK_ENTER, KeyEvent.CTRL_DOWN_MASK),
                     JComponent.WHEN_IN_FOCUSED_WINDOW);
-            // Arranca ocupando el 70% de la pantalla; las letras se ajustan al tamaño de la ventana
             Dimension pantalla = Toolkit.getDefaultToolkit().getScreenSize();
             f.setSize(pantalla.width * 7 / 10, pantalla.height * 7 / 10);
             f.addComponentListener(new ComponentAdapter() {
-                @Override public void componentResized(ComponentEvent e) {
+                @Override
+                public void componentResized(ComponentEvent e) {
                     float escala = Math.min(f.getWidth() / 1000f, f.getHeight() / 600f);
                     escalar(f.getContentPane(), Math.max(12f, 14f * escala));
                 }
@@ -96,24 +100,24 @@ public class VentanaForm {
         });
     }
 
-    // Java en Linux no detecta la escala del escritorio (Windows y macOS escalan solos). Se calcula con la
-    // resolución nativa de las pantallas conectadas; se usa la menor para no agrandar de más en un proyector.
+    // Java en Linux no detecta la escala del escritorio; se usa la pantalla de menor resolución
     static void configurarEscala() {
-        if (System.getProperty("sun.java2d.uiScale") != null || !System.getProperty("os.name").startsWith("Linux")) return;
+        if (System.getProperty("sun.java2d.uiScale") != null || !System.getProperty("os.name").startsWith("Linux"))
+            return;
         int alto = Integer.MAX_VALUE;
         try (DirectoryStream<Path> conectores = Files.newDirectoryStream(Path.of("/sys/class/drm"), "card*-*")) {
             for (Path c : conectores) {
                 if (!Files.readString(c.resolve("status")).trim().equals("connected")) continue;
-                List<String> modos = Files.readAllLines(c.resolve("modes"));  // el primero es el nativo, ej. 2880x1800
-                if (!modos.isEmpty()) alto = Math.min(alto, Integer.parseInt(modos.get(0).replaceAll("^\\d+x(\\d+).*", "$1")));
+                List<String> modos = Files.readAllLines(c.resolve("modes"));  // el primero es el nativo
+                if (!modos.isEmpty())
+                    alto = Math.min(alto, Integer.parseInt(modos.get(0).replaceAll("^\\d+x(\\d+).*", "$1")));
             }
         } catch (IOException | RuntimeException ignored) {
-            return;  // sin información: escala normal
+            return;
         }
         if (alto != Integer.MAX_VALUE) System.setProperty("sun.java2d.uiScale", String.valueOf(escalaPara(alto)));
     }
 
-    // 1080 → 1.0, 1440/1800 → 1.5, 2160 → 2.0 (pasos de 0.5)
     static double escalaPara(int alto) {
         return Math.max(1, Math.round(alto / 1080.0 * 2) / 2.0);
     }
@@ -134,7 +138,6 @@ public class VentanaForm {
         estado.setForeground(errores == 0 ? VERDE : ROJO);
     }
 
-    // Pasada solo léxica para la tabla de tokens
     int llenarTokens(String texto) {
         tokens.setRowCount(0);
         Lexer lexer = new Lexer(new StringReader(texto));
@@ -145,12 +148,10 @@ public class VentanaForm {
                 tokens.addRow(new Object[]{s.left, s.right, sym.terminalNames[s.sym], lexer.yytext()});
             }
         } catch (IOException ignored) {
-            // no ocurre: se lee de un String
         }
         return n;
     }
 
-    // El parser responde por System.out y reporta errores por System.err; capturamos ambos
     static String ejecutarParser(String texto) {
         ByteArrayOutputStream buffer = new ByteArrayOutputStream();
         PrintStream captura = new PrintStream(buffer, true);
@@ -168,7 +169,6 @@ public class VentanaForm {
         return buffer.toString();
     }
 
-    // Aplica el tamaño de letra a toda la ventana (incluye títulos de bordes y alto de filas)
     static void escalar(Component c, float tamano) {
         c.setFont(c.getFont().deriveFont(tamano));
         if (c instanceof JTable t) t.setRowHeight(Math.round(tamano * 1.6f));
@@ -188,7 +188,6 @@ public class VentanaForm {
             StyledDocument doc = salida.getStyledDocument();
             doc.insertString(doc.getLength(), linea + "\n", estilo);
         } catch (BadLocationException ignored) {
-            // no ocurre: siempre insertamos al final
         }
     }
 
@@ -208,7 +207,7 @@ public class VentanaForm {
      */
     private void $$$setupUI$$$() {
         panel = new JPanel();
-        panel.setLayout(new GridLayoutManager(2, 1, new Insets(8, 8, 4, 8), -1, 4));
+        panel.setLayout(new GridLayoutManager(1, 1, new Insets(8, 8, 4, 8), -1, 4));
         division = new JSplitPane();
         division.setResizeWeight(0.5);
         panel.add(division, new GridConstraints(0, 0, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_BOTH, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, null, null, null, 0, false));
@@ -217,7 +216,7 @@ public class VentanaForm {
         division.setLeftComponent(panel1);
         final JScrollPane scrollPane1 = new JScrollPane();
         panel1.add(scrollPane1, new GridConstraints(0, 0, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_BOTH, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, null, null, null, 0, false));
-        scrollPane1.setBorder(BorderFactory.createTitledBorder(BorderFactory.createEmptyBorder(), "Órdenes", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, null, null));
+        scrollPane1.setBorder(BorderFactory.createTitledBorder(null, "Órdenes", TitledBorder.DEFAULT_JUSTIFICATION, TitledBorder.DEFAULT_POSITION, null, null));
         entrada = new JTextArea();
         entrada.setColumns(40);
         entrada.setRows(20);
@@ -248,9 +247,6 @@ public class VentanaForm {
         tabla = new JTable();
         tabla.setAutoCreateRowSorter(true);
         scrollPane3.setViewportView(tabla);
-        estado = new JLabel();
-        estado.setText(" Escribe órdenes y presiona Analizar (Ctrl+Enter)");
-        panel.add(estado, new GridConstraints(1, 0, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_NONE, GridConstraints.SIZEPOLICY_FIXED, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 0, false));
     }
 
     /**
@@ -259,4 +255,5 @@ public class VentanaForm {
     public JComponent $$$getRootComponent$$$() {
         return panel;
     }
+
 }

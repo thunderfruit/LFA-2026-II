@@ -143,7 +143,7 @@ public class Parser extends java_cup.runtime.lr_parser {
         else System.err.println("Error sintactico: no entendi la orden (linea " + s.left + ", columna " + s.right + ")");
     }
 
-    // syntax_error ya informo el problema; terminar sin lanzar excepcion
+    // El error ya se informo en syntax_error
     @Override
     public void unrecovered_syntax_error(Symbol s) {
         done_parsing();
@@ -163,7 +163,6 @@ class CUP$Parser$actions {
         System.out.println("Alexa: " + texto);
     }
 
-    // Si el asistente esta apagado ignora todo excepto "alexa, enciende."
     boolean activo() {
         if (!encendido) System.out.println("   (asistente apagado, orden ignorada)");
         return encendido;

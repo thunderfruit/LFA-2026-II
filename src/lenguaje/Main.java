@@ -16,7 +16,6 @@ public class Main {
             System.out.println("Simulador Alexa. Escribe ordenes terminadas en punto (ej: Alexa, enciende.)");
             System.out.println("Ctrl+D para salir.");
         }
-        // El lexer lee el flujo a medida que llega, asi el estado (encendido, volumen) se conserva entre ordenes
         try (Reader entrada = args.length > 0 ? new FileReader(args[0], StandardCharsets.UTF_8) : new InputStreamReader(System.in)) {
             new Parser(new Lexer(entrada)).parse();
         } catch (IOException e) {
