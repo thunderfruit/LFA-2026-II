@@ -26,7 +26,7 @@ import java_cup.runtime.Symbol;
 %}
 
 NUMERO    = [0-9]+
-PALABRA   = [a-zA-ZáéíóúÁÉÍÓÚüÜñÑ]+
+PALABRA   = [a-zA-ZñÑáéíóúÁÉÍÓÚüÜ]+
 ESPACIO   = [ \t\r\n\f]+
 ARTICULO  = "el" | "la" | "las" | "los"
 

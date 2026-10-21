@@ -46,7 +46,6 @@ public class VentanaForm {
     private JButton analizar;
     private JButton limpiar;
     private JButton ejemplo;
-    private JLabel estado;
 
     final DefaultTableModel tokens = new DefaultTableModel(new String[]{"Línea", "Columna", "Token", "Lexema"}, 0) {
         @Override
@@ -124,32 +123,26 @@ public class VentanaForm {
 
     void analizar() {
         String texto = entrada.getText();
-        int nTokens = llenarTokens(texto);
+        llenarTokens(texto);
 
         salida.setText("");
-        int errores = 0;
         for (String linea : ejecutarParser(texto).split("\n")) {
             if (linea.isBlank()) continue;
             boolean error = linea.startsWith("Error");
-            if (error) errores++;
             escribir(linea, error ? ROJO : linea.contains("asistente apagado") ? GRIS : VERDE, error);
         }
-        estado.setText(" " + nTokens + " tokens · " + errores + (errores == 1 ? " error" : " errores"));
-        estado.setForeground(errores == 0 ? VERDE : ROJO);
     }
 
-    int llenarTokens(String texto) {
+    void llenarTokens(String texto) {
         tokens.setRowCount(0);
         Lexer lexer = new Lexer(new StringReader(texto));
         lexer.alError = msg -> tokens.addRow(new Object[]{"", "", "ERROR", msg});
-        int n = 0;
         try {
-            for (Symbol s = lexer.next_token(); s.sym != sym.EOF; s = lexer.next_token(), n++) {
+            for (Symbol s = lexer.next_token(); s.sym != sym.EOF; s = lexer.next_token()) {
                 tokens.addRow(new Object[]{s.left, s.right, sym.terminalNames[s.sym], lexer.yytext()});
             }
         } catch (IOException ignored) {
         }
-        return n;
     }
 
     static String ejecutarParser(String texto) {
